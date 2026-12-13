@@ -610,6 +610,17 @@
   // ---------- Inicio de la app ----------
   document.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('pointerdown', AUDIO.unlock, true);
+  // Evitar que un pellizco amplíe la pantalla mientras se está pintando.
+  const playScreen = $('#play');
+  const preventPinchZoom = (e) => {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  };
+  ['touchstart', 'touchmove'].forEach((ev) => {
+    playScreen.addEventListener(ev, preventPinchZoom, { passive: false });
+  });
+  ['gesturestart', 'gesturechange'].forEach((ev) => {
+    playScreen.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+  });
   window.addEventListener('hashchange', route);
 
   // Funcionar sin internet (solo en https o localhost).
