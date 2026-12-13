@@ -81,6 +81,11 @@
         erasesStickers: true,
         seg(g, a, b, w) { line(g, a, b, w, '#ffffff'); },
       },
+      bucket: {
+        icon: '🪣',
+        label: 'Balde de relleno',
+        tap: true,
+      },
     },
   };
 })();
