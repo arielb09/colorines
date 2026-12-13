@@ -295,6 +295,16 @@
       markDirty();
       return;
     }
+    if (state.tool === 'bucket') {
+      const region = scene.regionAt(p.x, p.y);
+      if (region >= 0) {
+        pushUndo();
+        fillRegion(region);
+        AUDIO.tap();
+        markDirty();
+      }
+      return;
+    }
     pushUndo();
     AUDIO.scribbleStart();
     try { stage.setPointerCapture(e.pointerId); } catch (_) { /* puntero ya liberado */ }
@@ -336,6 +346,20 @@
   };
   stage.addEventListener('pointerup', endStroke);
   stage.addEventListener('pointercancel', endStroke);
+
+  function fillRegion(index) {
+    const mask = scene.mask(index);
+    gctx.save();
+    gctx.globalCompositeOperation = 'source-over';
+    gctx.clearRect(0, 0, S, S);
+    gctx.fillStyle = state.color;
+    gctx.fillRect(0, 0, S, S);
+    gctx.globalCompositeOperation = 'destination-in';
+    gctx.drawImage(mask, 0, 0, S, S);
+    gctx.restore();
+    pctx.drawImage(seg, 0, 0);
+    gctx.clearRect(0, 0, S, S);
+  }
 
   function drawSeg(a, b) {
     const br = active.brush;
@@ -433,7 +457,7 @@
   function buildPanel() {
     const tools = $('#tools');
     for (const [id, br] of Object.entries(TOOLS.brushes)) {
-      const b = button('btn', br.icon, id);
+      const b = button('btn', br.icon, br.label || id);
       b.dataset.tool = id;
       b.onclick = () => { state.tool = id; AUDIO.tap(); refresh(); };
       tools.appendChild(b);
