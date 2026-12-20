@@ -15,7 +15,7 @@
   const ui = Object.assign({ cat: ART.categories[0].id }, readJSON('colorines.ui'));
   if (!ART.categories.some((c) => c.id === ui.cat)) ui.cat = ART.categories[0].id;
 
-  const state = { tool: 'pencil', color: TOOLS.colors[0], sizeIdx: 1, sticker: TOOLS.stickers[0], hue: 0 };
+  const state = { tool: 'pencil', color: TOOLS.colors[0], sizeIdx: 1, sticker: TOOLS.stickers[0], rollerDesign: TOOLS.rollerDesigns[0], hue: 0 };
   let swatchMode = null;
 
   const stage = $('#stage');
@@ -478,7 +478,7 @@
 
   function updateSwatchSelection() {
     const sw = $('#swatches');
-    const active = swatchMode === 'stickers' ? state.sticker : state.color;
+    const active = swatchMode === 'stickers' ? state.sticker : swatchMode === 'roller' ? state.rollerDesign.id : state.color;
     sw.querySelectorAll('.swatch').forEach((b) => {
       const selected = b.dataset.swatch === active;
       b.classList.toggle('on', selected);
@@ -488,32 +488,39 @@
 
   function renderSwatches() {
     const sw = $('#swatches');
-    const mode = state.tool === 'sticker' ? 'stickers' : 'colors';
+    const mode = state.tool === 'sticker' ? 'stickers' : state.tool === 'roller' ? 'roller' : 'colors';
     if (swatchMode !== mode) {
       swatchMode = mode;
       sw.innerHTML = '';
       sw.dataset.kind = mode;
       sw.setAttribute('role', 'group');
-      sw.setAttribute('aria-label', mode === 'stickers' ? 'Selector de pegatinas' : 'Selector de colores');
-      const values = mode === 'stickers' ? TOOLS.stickers : TOOLS.colors;
+      sw.setAttribute('aria-label', mode === 'stickers' ? 'Selector de pegatinas' : mode === 'roller' ? 'Diseños del rodillo' : 'Selector de colores');
+      const values = mode === 'stickers' ? TOOLS.stickers : mode === 'roller' ? TOOLS.rollerDesigns : TOOLS.colors;
       for (let copy = 0; copy < 3; copy++) {
         const cycle = document.createElement('div');
         cycle.className = 'swatch-cycle';
         if (copy !== 1) cycle.setAttribute('aria-hidden', 'true');
-        values.forEach((value, index) => {
-          const label = mode === 'stickers' ? `Pegatina ${value}` : (TOOLS.colorNames[value] || value);
-          const b = button(`swatch${mode === 'stickers' ? ' emoji' : ''}`, mode === 'stickers' ? value : '', label);
+        values.forEach((item, index) => {
+          const value = mode === 'roller' ? item.id : item;
+          const label = mode === 'stickers' ? `Pegatina ${item}` : mode === 'roller' ? item.label : (TOOLS.colorNames[item] || item);
+          const motifs = mode === 'roller' ? Array.from({ length: 4 }, () => `<span class="roller-motif">${item.icon}</span>`).join('') : '';
+          const preview = mode === 'stickers' ? item : mode === 'roller' ? `<span class="roller-preview" aria-hidden="true">${motifs}</span>` : '';
+          const className = `swatch${mode === 'stickers' ? ' emoji' : ''}${mode === 'roller' ? ' roller-design' : ''}`;
+          const b = button(className, preview, label);
           b.type = 'button';
           b.dataset.swatch = value;
           b.dataset.index = String(index);
-          if (mode === 'colors') b.style.background = value;
+          if (mode === 'colors') b.style.background = item;
+          if (mode === 'roller') b.style.background = item.background;
           if (copy !== 1) b.tabIndex = -1;
           b.onclick = () => {
             if (mode === 'stickers') {
-              state.sticker = value;
+              state.sticker = item;
+            } else if (mode === 'roller') {
+              state.rollerDesign = item;
             } else {
-              state.color = value;
-              AUDIO.say(TOOLS.colorNames[value]);
+              state.color = item;
+              AUDIO.say(TOOLS.colorNames[item]);
               if (state.tool === 'eraser') state.tool = 'pencil';
             }
             AUDIO.tap();
