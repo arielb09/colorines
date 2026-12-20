@@ -145,6 +145,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn:active { transform: translateY(4px); box-shadow: var(--shadow-press); }
 .btn.on { box-shadow: 0 0 0 5px var(--accent), var(--shadow); }
 .btn:disabled { opacity: 0.35; }
+.btn .roller-icon { display: block; width: 1.2em; height: 1.2em; }
 
 /* Botón que hay que mantener pulsado: anillo de progreso */
 .btn.hold::after {
@@ -193,6 +194,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   touch-action: manipulation;
 }
 .swatch.emoji { background: var(--card); border-radius: 22px; }
+.swatch.roller-design { border-radius: 16px; font-size: 30px; }
+.roller-preview { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); place-items: center; }
+.roller-motif { display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; font-size: 16px; line-height: 1; }
 .swatch.on { transform: scale(1.12); border-color: var(--ink); }
 
 /* Flash de la cámara */
