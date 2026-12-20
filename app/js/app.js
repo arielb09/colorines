@@ -16,6 +16,7 @@
   if (!ART.categories.some((c) => c.id === ui.cat)) ui.cat = ART.categories[0].id;
 
   const state = { tool: 'pencil', color: TOOLS.colors[0], sizeIdx: 1, sticker: TOOLS.stickers[0], hue: 0 };
+  let swatchMode = null;
 
   const stage = $('#stage');
   const paint = stage.querySelector('.paint');
@@ -64,6 +65,7 @@
   // ---------- Pantallas ----------
   function show(id) {
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
+    if (id === 'play') requestAnimationFrame(positionSelectedSwatch);
   }
 
   function route() {
@@ -469,34 +471,94 @@
       b.onclick = () => { state.sizeIdx = i; AUDIO.tap(); refresh(); };
       sizes.appendChild(b);
     });
+    $('#swatches').addEventListener('scroll', handleSwatchScroll, { passive: true });
+    window.addEventListener('resize', () => requestAnimationFrame(positionSelectedSwatch), { passive: true });
     refresh();
+  }
+
+  function updateSwatchSelection() {
+    const sw = $('#swatches');
+    const active = swatchMode === 'stickers' ? state.sticker : state.color;
+    sw.querySelectorAll('.swatch').forEach((b) => {
+      const selected = b.dataset.swatch === active;
+      b.classList.toggle('on', selected);
+      b.setAttribute('aria-pressed', String(selected));
+    });
+  }
+
+  function renderSwatches() {
+    const sw = $('#swatches');
+    const mode = state.tool === 'sticker' ? 'stickers' : 'colors';
+    if (swatchMode !== mode) {
+      swatchMode = mode;
+      sw.innerHTML = '';
+      sw.dataset.kind = mode;
+      sw.setAttribute('role', 'group');
+      sw.setAttribute('aria-label', mode === 'stickers' ? 'Selector de pegatinas' : 'Selector de colores');
+      const values = mode === 'stickers' ? TOOLS.stickers : TOOLS.colors;
+      for (let copy = 0; copy < 3; copy++) {
+        const cycle = document.createElement('div');
+        cycle.className = 'swatch-cycle';
+        if (copy !== 1) cycle.setAttribute('aria-hidden', 'true');
+        values.forEach((value, index) => {
+          const label = mode === 'stickers' ? `Pegatina ${value}` : (TOOLS.colorNames[value] || value);
+          const b = button(`swatch${mode === 'stickers' ? ' emoji' : ''}`, mode === 'stickers' ? value : '', label);
+          b.type = 'button';
+          b.dataset.swatch = value;
+          b.dataset.index = String(index);
+          if (mode === 'colors') b.style.background = value;
+          if (copy !== 1) b.tabIndex = -1;
+          b.onclick = () => {
+            if (mode === 'stickers') {
+              state.sticker = value;
+            } else {
+              state.color = value;
+              AUDIO.say(TOOLS.colorNames[value]);
+              if (state.tool === 'eraser') state.tool = 'pencil';
+            }
+            AUDIO.tap();
+            refresh();
+          };
+          cycle.appendChild(b);
+        });
+        sw.appendChild(cycle);
+      }
+      requestAnimationFrame(positionSelectedSwatch);
+    }
+    updateSwatchSelection();
+  }
+
+  function positionSelectedSwatch() {
+    const sw = $('#swatches');
+    if (!sw || !sw.children.length || !sw.clientHeight) return;
+    const middle = sw.children[1];
+    const active = middle.querySelector('.swatch.on');
+    if (!active) return;
+    const rect = sw.getBoundingClientRect();
+    const itemRect = active.getBoundingClientRect();
+    const middleTop = middle.getBoundingClientRect().top - rect.top + sw.scrollTop;
+    const cycleHeight = middle.getBoundingClientRect().height;
+    const preferred = itemRect.top - rect.top + sw.scrollTop + itemRect.height / 2 - sw.clientHeight / 2;
+    const maxTop = Math.max(middleTop, middleTop + cycleHeight - sw.clientHeight);
+    sw.scrollTop = Math.min(maxTop, Math.max(middleTop, preferred));
+  }
+
+  function handleSwatchScroll() {
+    const sw = $('#swatches');
+    if (!sw || sw.children.length < 3) return;
+    const first = sw.children[0];
+    const middle = sw.children[1];
+    const step = middle.offsetTop - first.offsetTop;
+    if (!step) return;
+    const middleTop = middle.offsetTop;
+    if (sw.scrollTop < middleTop) sw.scrollTop += step;
+    else if (sw.scrollTop >= middleTop + step) sw.scrollTop -= step;
   }
 
   function refresh() {
     document.querySelectorAll('#tools .btn').forEach((b) => b.classList.toggle('on', b.dataset.tool === state.tool));
     document.querySelectorAll('#sizes .btn').forEach((b) => b.classList.toggle('on', +b.dataset.size === state.sizeIdx));
-    const sw = $('#swatches');
-    sw.innerHTML = '';
-    if (state.tool === 'sticker') {
-      for (const s of TOOLS.stickers) {
-        const b = button('swatch emoji' + (s === state.sticker ? ' on' : ''), s);
-        b.onclick = () => { state.sticker = s; AUDIO.tap(); refresh(); };
-        sw.appendChild(b);
-      }
-    } else {
-      for (const c of TOOLS.colors) {
-        const b = button('swatch' + (c === state.color && state.tool !== 'eraser' ? ' on' : ''), '', c);
-        b.style.background = c;
-        b.onclick = () => {
-          state.color = c;
-          AUDIO.say(TOOLS.colorNames[c]);
-          if (state.tool === 'eraser') state.tool = 'pencil';
-          AUDIO.tap();
-          refresh();
-        };
-        sw.appendChild(b);
-      }
-    }
+    renderSwatches();
   }
 
   // Mantener pulsado (evita que el niño salga o abra ajustes sin querer).
