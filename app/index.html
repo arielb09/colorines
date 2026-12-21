@@ -35,6 +35,12 @@
   </section>
 
   <section id="play" class="screen">
+    <aside class="action-rail" aria-label="Acciones del dibujo">
+      <button class="btn hold" id="back" aria-label="Inicio (mantener pulsado)">🏠</button>
+      <button class="btn" id="undo" aria-label="Atrás: deshacer">↩️</button>
+      <button class="btn" id="clear" aria-label="Limpiar (doble toque)">🗑️</button>
+      <button class="btn" id="photo" aria-label="Captura: guardar en mis dibujos">📷</button>
+    </aside>
     <div class="stage-wrap">
       <div class="stage" id="stage">
         <canvas class="paint"></canvas>
@@ -44,16 +50,19 @@
         <div class="flash"></div>
       </div>
     </div>
-    <aside class="panel">
-      <div class="row">
-        <button class="btn hold" id="back" aria-label="Volver (mantener pulsado)">🏠</button>
-        <button class="btn" id="undo" aria-label="Deshacer">↩️</button>
-        <button class="btn" id="clear" aria-label="Borrar todo (doble toque)">🗑️</button>
-        <button class="btn" id="photo" aria-label="Guardar en mis dibujos">📷</button>
-      </div>
-      <div class="row" id="tools"></div>
-      <div class="row" id="sizes"></div>
-      <div class="swatches" id="swatches"></div>
+    <aside class="panel" aria-label="Brochas y colores">
+      <section class="control-section tools-section">
+        <h2 class="control-title">Brochas</h2>
+        <div class="row" id="tools" role="group" aria-label="Brochas y borrador"></div>
+      </section>
+      <section class="control-section sizes-section">
+        <h2 class="control-title">Tamaño</h2>
+        <div class="row" id="sizes" role="group" aria-label="Tamaño de la brocha"></div>
+      </section>
+      <section class="control-section palette-section">
+        <h2 class="control-title">Colores</h2>
+        <div class="swatches" id="swatches"></div>
+      </section>
     </aside>
   </section>
 
@@ -72,12 +81,35 @@
   <div class="overlay" id="settings" hidden>
     <div class="sheet">
       <h2>⚙️ Ajustes</h2>
-      <button class="opt" id="opt-left">✋ Mano: <b>Derecha</b></button>
-      <button class="opt" id="opt-clip">🖍️ No salirse de la zona: <b>Sí</b></button>
+      <fieldset class="setting-block" id="paint-area-options">
+        <legend>🖍️ Pintar</legend>
+        <p class="setting-help">“Solo el dibujo” limita el trazo a sus zonas coloreables. “Todo el marco” usa el lienzo cuadrado completo.</p>
+        <label class="choice"><input type="radio" name="paint-area" value="drawing"> Solo el dibujo</label>
+        <label class="choice"><input type="radio" name="paint-area" value="frame"> Todo el marco</label>
+      </fieldset>
+      <fieldset class="setting-block" id="tool-availability">
+        <legend>Herramientas habilitadas</legend>
+        <label class="choice"><input type="checkbox" data-enabled-tool="bucket"> 🪣 Balde de relleno</label>
+        <label class="choice"><input type="checkbox" data-enabled-tool="pencil"> ✏️ Lápiz</label>
+        <label class="choice"><input type="checkbox" data-enabled-tool="sticker"> ⭐ Estrella (sticker)</label>
+        <label class="choice"><input type="checkbox" data-enabled-tool="rainbow"> 🌈 Arcoíris</label>
+        <label class="choice"><input type="checkbox" data-enabled-tool="roller"> 🖌️ Rodillo</label>
+        <label class="choice"><input type="checkbox" data-enabled-tool="glow"> ✨ Brillo de estrellitas (neón)</label>
+        <label class="choice"><input type="checkbox" data-enabled-tool="eraser"> 🧽 Borrador</label>
+      </fieldset>
       <button class="opt" id="opt-sound">🔊 Sonidos y vibración: <b>Sí</b></button>
       <button class="opt" id="opt-voice">🗣️ Decir nombres de dibujos y colores: <b>Sí</b></button>
       <button class="opt" id="opt-wipe">🧹 Borrar dibujos empezados <small>(doble toque)</small></button>
+      <button class="opt" id="open-about">ℹ️ Acerca de</button>
       <button class="opt" id="close-settings">✅ Listo</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="about" hidden>
+    <div class="sheet about-sheet">
+      <h2>ℹ️ Acerca de Colorines</h2>
+      <p id="about-version">Versión 7</p>
+      <button class="opt" id="close-about">✅ Volver a ajustes</button>
     </div>
   </div>
 
