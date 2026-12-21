@@ -95,6 +95,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   --panel-width: clamp(250px, 28vw, 360px);
   grid-template-columns: var(--action-width) minmax(0, 1fr) var(--panel-width);
   grid-template-rows: minmax(0, 1fr);
+  touch-action: pan-x pan-y;
   align-items: stretch;
   gap: clamp(8px, 1.4vw, 18px);
   padding: clamp(8px, 1.4vw, 18px);
