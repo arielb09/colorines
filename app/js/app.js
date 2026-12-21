@@ -6,12 +6,23 @@
   const UNDO_STEPS = 8;
   const THUMB = 256;
   const SAVE_DELAY = 2500;
+  const APP_VERSION = '7';
   const $ = (s) => document.querySelector(s);
 
   // ---------- Ajustes ----------
   const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (_) { return {}; } };
   const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* sin almacenamiento */ } };
-  const settings = Object.assign({ left: false, clip: true, sound: true, voice: true }, readJSON('colorines.settings'));
+  const allToolIds = ['bucket', 'pencil', 'sticker', 'rainbow', 'roller', 'glow', 'eraser'].filter((id) => TOOLS.brushes[id]);
+  const savedSettings = readJSON('colorines.settings');
+  const settings = Object.assign({ paintArea: 'drawing', enabledTools: allToolIds.slice(), sound: true, voice: true }, savedSettings);
+  if (!Array.isArray(savedSettings.enabledTools)) settings.enabledTools = allToolIds.slice();
+  settings.enabledTools = allToolIds.filter((id) => settings.enabledTools.includes(id));
+  if (!settings.enabledTools.length) settings.enabledTools = ['pencil'];
+  if (savedSettings.paintArea !== 'drawing' && savedSettings.paintArea !== 'frame') {
+    settings.paintArea = savedSettings.clip === false ? 'frame' : 'drawing';
+  }
+  delete settings.clip;
+  delete settings.left;
   const ui = Object.assign({ cat: ART.categories[0].id }, readJSON('colorines.ui'));
   if (!ART.categories.some((c) => c.id === ui.cat)) ui.cat = ART.categories[0].id;
 
@@ -299,7 +310,7 @@
     }
     if (state.tool === 'bucket') {
       const region = scene.regionAt(p.x, p.y);
-      if (region >= 0) {
+      if (region >= 0 || settings.paintArea === 'frame') {
         pushUndo();
         fillRegion(region);
         AUDIO.tap();
@@ -316,7 +327,7 @@
       pts: [{ x: p.x * K, y: p.y * K }],
       base: undo[undo.length - 1].p,
       brush: TOOLS.brushes[state.tool],
-      mask: settings.clip ? scene.mask(scene.regionAt(p.x, p.y)) : null,
+      mask: settings.paintArea === 'drawing' ? scene.drawingMask() : null,
     };
     if (active.brush.whole) renderWhole();
     else drawSeg(p, p);
@@ -458,7 +469,8 @@
   // ---------- Panel ----------
   function buildPanel() {
     const tools = $('#tools');
-    for (const [id, br] of Object.entries(TOOLS.brushes)) {
+    for (const id of allToolIds) {
+      const br = TOOLS.brushes[id];
       const b = button('btn', br.icon, br.label || id);
       b.dataset.tool = id;
       b.onclick = () => { state.tool = id; AUDIO.tap(); refresh(); };
@@ -563,6 +575,8 @@
   }
 
   function refresh() {
+    if (!settings.enabledTools.includes(state.tool)) state.tool = settings.enabledTools[0] || 'pencil';
+    document.querySelectorAll('#tools .btn').forEach((b) => { b.hidden = !settings.enabledTools.includes(b.dataset.tool); });
     document.querySelectorAll('#tools .btn').forEach((b) => b.classList.toggle('on', b.dataset.tool === state.tool));
     document.querySelectorAll('#sizes .btn').forEach((b) => b.classList.toggle('on', +b.dataset.size === state.sizeIdx));
     renderSwatches();
@@ -673,11 +687,10 @@
 
   // ---------- Ajustes de adulto ----------
   function applySettings() {
-    $('#opt-left b').textContent = settings.left ? 'Izquierda' : 'Derecha';
-    $('#opt-clip b').textContent = settings.clip ? 'Sí' : 'No';
+    document.querySelectorAll('#paint-area-options input').forEach((input) => { input.checked = input.value === settings.paintArea; });
+    document.querySelectorAll('[data-enabled-tool]').forEach((input) => { input.checked = settings.enabledTools.includes(input.dataset.enabledTool); });
     $('#opt-sound b').textContent = settings.sound ? 'Sí' : 'No';
     $('#opt-voice b').textContent = settings.voice ? 'Sí' : 'No';
-    $('#play').classList.toggle('left', settings.left);
     AUDIO.enabled = settings.sound;
     AUDIO.voice = settings.voice;
   }
@@ -689,10 +702,25 @@
 
   holdButton($('#settings-btn'), 2000, () => { $('#settings').hidden = false; });
   $('#close-settings').onclick = () => { $('#settings').hidden = true; };
-  $('#opt-left').onclick = () => toggleSetting('left');
-  $('#opt-clip').onclick = () => toggleSetting('clip');
+  $('#paint-area-options').addEventListener('change', (e) => {
+    if (!e.target.matches('input[name="paint-area"]')) return;
+    settings.paintArea = e.target.value === 'frame' ? 'frame' : 'drawing';
+    writeJSON('colorines.settings', settings);
+    applySettings();
+  });
+  document.querySelectorAll('[data-enabled-tool]').forEach((input) => input.addEventListener('change', () => {
+    const selected = [...document.querySelectorAll('[data-enabled-tool]:checked')].map((check) => check.dataset.enabledTool);
+    if (!selected.length) { input.checked = true; return; }
+    settings.enabledTools = allToolIds.filter((id) => selected.includes(id));
+    writeJSON('colorines.settings', settings);
+    applySettings();
+    refresh();
+  }));
   $('#opt-sound').onclick = () => toggleSetting('sound');
   $('#opt-voice').onclick = () => toggleSetting('voice');
+  $('#about-version').textContent = `Versión ${APP_VERSION}`;
+  $('#open-about').onclick = () => { $('#about').hidden = false; };
+  $('#close-about').onclick = () => { $('#about').hidden = true; };
   doubleTap($('#opt-wipe'), async () => {
     try { await STORE.clearProgress(); } catch (_) { /* sin almacenamiento */ }
     thumbs.forEach((u) => URL.revokeObjectURL(u));

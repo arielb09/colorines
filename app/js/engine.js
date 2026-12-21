@@ -53,6 +53,18 @@
       if (this.masks.size > 8) this.masks.delete(this.masks.keys().next().value);
       return c;
     }
+
+    // Unión de todas las piezas coloreables; se usa para limitar el trazo al dibujo completo.
+    drawingMask() {
+      if (this.masks.has('drawing')) return this.masks.get('drawing');
+      const c = makeCanvas(M);
+      const g = c.getContext('2d');
+      g.setTransform(M / U, 0, 0, M / U, 0, 0);
+      for (const region of this.regions) g.fill(region.path, region.rule);
+      this.masks.set('drawing', c);
+      if (this.masks.size > 8) this.masks.delete(this.masks.keys().next().value);
+      return c;
+    }
   }
 
   function el(p, extra) {
