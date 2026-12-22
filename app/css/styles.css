@@ -113,6 +113,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
   min-height: 0;
 }
 .action-rail .btn { flex: 0 0 var(--btn); font-size: clamp(28px, 3.7vmin, 40px); }
+.action-rail #undo {
+  width: calc(var(--btn) + 4px);
+  height: calc(var(--btn) + 4px);
+  flex-basis: calc(var(--btn) + 4px);
+  margin-block: clamp(3px, 0.8vh, 8px);
+  font-family: system-ui, sans-serif;
+  font-size: clamp(40px, 4.4vmin, 50px);
+  font-weight: 900;
+}
+#undo:not(:disabled) {
+  color: #fff;
+  background: #6741d9;
+  border: 3px solid #ffd43b;
+  box-shadow: 0 0 0 3px #fff, var(--shadow);
+}
+#undo:not(:disabled):active { box-shadow: 0 0 0 3px #fff, var(--shadow-press); }
+#undo:disabled { color: var(--ink); background: var(--card); border: 0; box-shadow: var(--shadow); opacity: 0.35; }
 
 .stage-wrap {
   grid-row: 1 / 2;
@@ -149,9 +166,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(70px, 8.4vw, 92px);
+  grid-template-columns: clamp(70px, 8.4vw, 92px) minmax(0, 1fr);
   grid-template-rows: minmax(0, auto) auto minmax(0, 1fr);
-  grid-template-areas: "tools palette" "sizes palette" "empty palette";
+  grid-template-areas: "palette tools" "palette sizes" "palette empty";
   align-content: stretch;
   gap: clamp(8px, 1.2vh, 14px) clamp(8px, 1vw, 14px);
   overflow: hidden;
@@ -160,6 +177,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .control-section { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
 .tools-section { grid-area: tools; }
 .sizes-section { grid-area: sizes; }
+.sizes-section.is-inactive { opacity: 0.35; pointer-events: none; }
+.sizes-section.is-inactive #sizes .btn:disabled { opacity: 1; }
 .palette-section { grid-area: palette; display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .control-title { font-size: clamp(14px, 1.8vmin, 19px); line-height: 1; font-weight: 800; text-align: center; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
@@ -290,7 +309,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 @media (max-width: 720px) {
   #play { --btn: clamp(40px, 7vmin, 54px); --swatch-size: clamp(46px, 8vmin, 60px); --action-width: clamp(44px, 9vw, 58px); --panel-width: clamp(170px, 36vw, 230px); gap: 6px; padding: 6px; }
-  .panel { grid-template-columns: minmax(0, 1fr) 54px; gap: 6px 4px; padding: 2px; }
+  .panel { grid-template-columns: 54px minmax(0, 1fr); gap: 6px 4px; padding: 2px; }
   #tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .control-title { font-size: 12px; }
   .action-rail { gap: 6px; }
@@ -298,7 +317,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 @media (max-width: 480px) and (orientation: portrait) {
   #play { --btn: 40px; --swatch-size: 48px; --action-width: 42px; --panel-width: clamp(156px, 42vw, 190px); gap: 4px; padding: 4px; }
-  .panel { grid-template-columns: minmax(0, 1fr) 48px; }
+  .panel { grid-template-columns: 48px minmax(0, 1fr); }
   #tools { gap: 3px; }
   .control-title { font-size: 10px; }
 }

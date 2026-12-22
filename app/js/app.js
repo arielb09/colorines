@@ -6,7 +6,7 @@
   const UNDO_STEPS = 8;
   const THUMB = 256;
   const SAVE_DELAY = 2500;
-  const APP_VERSION = '7';
+  const APP_VERSION = '8';
   const $ = (s) => document.querySelector(s);
 
   // ---------- Ajustes ----------
@@ -473,7 +473,17 @@
       const br = TOOLS.brushes[id];
       const b = button('btn', br.icon, br.label || id);
       b.dataset.tool = id;
-      b.onclick = () => { state.tool = id; AUDIO.tap(); refresh(); };
+      b.onclick = () => {
+        state.tool = id;
+        AUDIO.tap();
+        refresh();
+        if (typeof b.animate === 'function') {
+          b.animate(
+            [{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }],
+            { duration: 250, easing: 'ease-out' },
+          );
+        }
+      };
       tools.appendChild(b);
     }
     const sizes = $('#sizes');
@@ -578,7 +588,16 @@
     if (!settings.enabledTools.includes(state.tool)) state.tool = settings.enabledTools[0] || 'pencil';
     document.querySelectorAll('#tools .btn').forEach((b) => { b.hidden = !settings.enabledTools.includes(b.dataset.tool); });
     document.querySelectorAll('#tools .btn').forEach((b) => b.classList.toggle('on', b.dataset.tool === state.tool));
-    document.querySelectorAll('#sizes .btn').forEach((b) => b.classList.toggle('on', +b.dataset.size === state.sizeIdx));
+    const fixedSize = Boolean(TOOLS.brushes[state.tool].fixedSize);
+    const sizesSection = $('.sizes-section');
+    sizesSection.classList.toggle('is-inactive', fixedSize);
+    sizesSection.setAttribute('aria-disabled', String(fixedSize));
+    document.querySelectorAll('#sizes .btn').forEach((b) => {
+      b.disabled = fixedSize;
+      b.classList.toggle('on', +b.dataset.size === state.sizeIdx);
+      const dot = b.querySelector('.size-dot');
+      if (dot) dot.style.backgroundColor = state.color;
+    });
     renderSwatches();
   }
 

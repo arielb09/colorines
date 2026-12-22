@@ -139,6 +139,7 @@
       bucket: {
         icon: '🪣',
         label: 'Balde de relleno',
+        fixedSize: true,
         tap: true,
       },
     },
