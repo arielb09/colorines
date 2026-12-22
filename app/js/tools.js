@@ -70,8 +70,8 @@
     rollerDesigns,
 
     // Grosor del trazo y tamaño de las pegatinas, en unidades del dibujo.
-    sizes: [14, 26, 44],
-    stickerSizes: [55, 80, 115],
+    sizes: [26, 44],
+    stickerSizes: [80, 115],
 
     brushes: {
       pencil: {

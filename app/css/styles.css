@@ -93,7 +93,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   --swatch-size: clamp(66px, 8.2vmin, 84px);
   --action-width: clamp(58px, 7vw, 82px);
   --action-btn: clamp(64px, 7.5vmin, 86px);
-  --panel-width: clamp(250px, 28vw, 360px);
+  --panel-width: clamp(240px, 23vw, 300px);
   grid-template-columns: var(--action-width) minmax(0, 1fr) var(--panel-width);
   grid-template-rows: minmax(0, 1fr);
   touch-action: pan-x pan-y;
@@ -180,13 +180,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sizes-section { grid-area: sizes; }
 .sizes-section.is-inactive { opacity: 0.35; pointer-events: none; }
 .sizes-section.is-inactive #sizes .btn:disabled { opacity: 1; }
-.palette-section { grid-area: palette; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.palette-section {
+  grid-area: palette;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 6px 0;
+  border-radius: 22px;
+  background: #fff2d8;
+  box-shadow: inset 0 0 0 2px rgba(226, 174, 90, 0.24);
+}
 .control-title { font-size: clamp(14px, 1.8vmin, 19px); line-height: 1; font-weight: 800; text-align: center; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-#tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: clamp(6px, 0.8vw, 10px); }
+#tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: clamp(6px, 0.8vw, 10px); }
 #tools .btn[hidden] { display: none; }
 #tools .btn, #sizes .btn { justify-self: center; }
-#sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: clamp(6px, 0.8vw, 10px); }
+#sizes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: clamp(6px, 0.8vw, 10px); }
 
 .btn {
   width: var(--btn);
@@ -262,6 +270,32 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 .flash.go { animation: flash 0.5s ease-out; }
 @keyframes flash { from { opacity: 0.95; } to { opacity: 0; } }
+.save-message {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: clamp(12px, 4%, 28px);
+  width: calc(100% - 32px);
+  max-width: 560px;
+  padding: 12px 18px;
+  transform: translateX(-50%);
+  border: 3px solid #ffd43b;
+  border-radius: 22px;
+  background: #fff2d8;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-size: clamp(20px, 3.2vmin, 32px);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  pointer-events: none;
+  animation: save-message-in 0.25s ease-out both;
+}
+.save-message[hidden] { display: none; }
+@keyframes save-message-in {
+  from { opacity: 0; transform: translate(-50%, 10px) scale(0.94); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
 
 /* ---------- Ventanas (visor y ajustes) ---------- */
 .overlay {
@@ -307,7 +341,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .viewer-pic img { display: block; max-width: 100%; max-height: 68vh; border-radius: 20px; box-shadow: var(--shadow); }
 
 @media (orientation: portrait) {
-  #play { --action-width: clamp(58px, 8vw, 72px); --panel-width: clamp(265px, 34vw, 310px); }
+  #play { --action-width: clamp(58px, 8vw, 72px); --panel-width: clamp(255px, 32vw, 290px); }
 }
 
 @media (max-width: 720px) {

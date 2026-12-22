@@ -6,7 +6,7 @@
   const UNDO_STEPS = 8;
   const THUMB = 256;
   const SAVE_DELAY = 2500;
-  const APP_VERSION = '9';
+  const APP_VERSION = '10';
   const $ = (s) => document.querySelector(s);
 
   // ---------- Ajustes ----------
@@ -28,7 +28,7 @@
   const ui = Object.assign({ cat: ART.categories[0].id }, readJSON('colorines.ui'));
   if (!ART.categories.some((c) => c.id === ui.cat)) ui.cat = ART.categories[0].id;
 
-  const state = { tool: 'pencil', color: TOOLS.colors[0], sizeIdx: 1, sticker: TOOLS.stickers[0], rollerDesign: TOOLS.rollerDesigns[0], hue: 0 };
+  const state = { tool: 'pencil', color: TOOLS.colors[0], sizeIdx: 0, sticker: TOOLS.stickers[0], rollerDesign: TOOLS.rollerDesigns[0], hue: 0 };
   let swatchMode = null;
 
   const stage = $('#stage');
@@ -209,9 +209,31 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveProgress(); });
   window.addEventListener('pagehide', () => saveProgress());
 
+  let saveMessageTimer = 0;
+  let saveSpeechTimer = 0;
+
+  function celebrateSavedDrawing(name) {
+    const drawingName = (name || 'dibujo').toLowerCase();
+    const messages = [
+      '¡Lo has logrado!',
+      `¡Qué bien te quedó tu dibujo de ${drawingName}!`,
+      `¡Tu dibujo de ${drawingName} quedó genial!`,
+    ];
+    const message = messages[Math.floor(Math.random() * messages.length)];
+    const output = $('#save-message');
+    clearTimeout(saveMessageTimer);
+    clearTimeout(saveSpeechTimer);
+    output.textContent = message;
+    output.hidden = false;
+    saveSpeechTimer = setTimeout(() => AUDIO.say(message), 900);
+    saveMessageTimer = setTimeout(() => { output.hidden = true; }, 3800);
+  }
+
   async function takePhoto() {
     if (!scene || !ready) return;
     finishSticker();
+    const drawingId = scene.drawing.id;
+    const drawingName = scene.drawing.name || drawingId;
     flash.classList.remove('go');
     void flash.offsetWidth;
     flash.classList.add('go');
@@ -219,7 +241,8 @@
     setTimeout(AUDIO.cheer, 250);
     confetti();
     const blob = await toBlob(composite(S));
-    try { await STORE.addArt({ drawing: scene.drawing.id, image: blob, created: Date.now() }); } catch (_) { /* sin almacenamiento */ }
+    try { await STORE.addArt({ drawing: drawingId, image: blob, created: Date.now() }); } catch (_) { /* sin almacenamiento */ }
+    celebrateSavedDrawing(drawingName);
   }
   $('#photo').onclick = takePhoto;
 
@@ -489,8 +512,9 @@
       tools.appendChild(b);
     }
     const sizes = $('#sizes');
-    [16, 28, 42].forEach((px, i) => {
-      const b = button('btn', `<span class="size-dot" style="width:${px}px;height:${px}px"></span>`, `tamaño ${i + 1}`);
+    [28, 42].forEach((px, i) => {
+      const label = i === 0 ? 'Tamaño mediano' : 'Tamaño grande';
+      const b = button('btn', `<span class="size-dot" style="width:${px}px;height:${px}px"></span>`, label);
       b.dataset.size = i;
       b.onclick = () => { state.sizeIdx = i; AUDIO.tap(); refresh(); };
       sizes.appendChild(b);
