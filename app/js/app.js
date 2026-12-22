@@ -6,17 +6,19 @@
   const UNDO_STEPS = 8;
   const THUMB = 256;
   const SAVE_DELAY = 2500;
-  const APP_VERSION = '8';
+  const APP_VERSION = '9';
   const $ = (s) => document.querySelector(s);
 
   // ---------- Ajustes ----------
   const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (_) { return {}; } };
   const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* sin almacenamiento */ } };
-  const allToolIds = ['bucket', 'pencil', 'sticker', 'rainbow', 'roller', 'glow', 'eraser'].filter((id) => TOOLS.brushes[id]);
+  const configurableToolIds = ['bucket', 'pencil', 'sticker', 'rainbow', 'roller', 'glow'].filter((id) => TOOLS.brushes[id]);
+  const alwaysAvailableToolIds = ['eraser'].filter((id) => TOOLS.brushes[id]);
+  const visibleToolIds = [...configurableToolIds, ...alwaysAvailableToolIds];
   const savedSettings = readJSON('colorines.settings');
-  const settings = Object.assign({ paintArea: 'drawing', enabledTools: allToolIds.slice(), sound: true, voice: true }, savedSettings);
-  if (!Array.isArray(savedSettings.enabledTools)) settings.enabledTools = allToolIds.slice();
-  settings.enabledTools = allToolIds.filter((id) => settings.enabledTools.includes(id));
+  const settings = Object.assign({ paintArea: 'drawing', enabledTools: configurableToolIds.slice(), sound: true, voice: true }, savedSettings);
+  if (!Array.isArray(savedSettings.enabledTools)) settings.enabledTools = configurableToolIds.slice();
+  settings.enabledTools = configurableToolIds.filter((id) => settings.enabledTools.includes(id));
   if (!settings.enabledTools.length) settings.enabledTools = ['pencil'];
   if (savedSettings.paintArea !== 'drawing' && savedSettings.paintArea !== 'frame') {
     settings.paintArea = savedSettings.clip === false ? 'frame' : 'drawing';
@@ -469,7 +471,7 @@
   // ---------- Panel ----------
   function buildPanel() {
     const tools = $('#tools');
-    for (const id of allToolIds) {
+    for (const id of visibleToolIds) {
       const br = TOOLS.brushes[id];
       const b = button('btn', br.icon, br.label || id);
       b.dataset.tool = id;
@@ -585,8 +587,10 @@
   }
 
   function refresh() {
-    if (!settings.enabledTools.includes(state.tool)) state.tool = settings.enabledTools[0] || 'pencil';
-    document.querySelectorAll('#tools .btn').forEach((b) => { b.hidden = !settings.enabledTools.includes(b.dataset.tool); });
+    if (!alwaysAvailableToolIds.includes(state.tool) && !settings.enabledTools.includes(state.tool)) state.tool = settings.enabledTools[0] || 'pencil';
+    document.querySelectorAll('#tools .btn').forEach((b) => {
+      b.hidden = !alwaysAvailableToolIds.includes(b.dataset.tool) && !settings.enabledTools.includes(b.dataset.tool);
+    });
     document.querySelectorAll('#tools .btn').forEach((b) => b.classList.toggle('on', b.dataset.tool === state.tool));
     const fixedSize = Boolean(TOOLS.brushes[state.tool].fixedSize);
     const sizesSection = $('.sizes-section');
@@ -730,7 +734,7 @@
   document.querySelectorAll('[data-enabled-tool]').forEach((input) => input.addEventListener('change', () => {
     const selected = [...document.querySelectorAll('[data-enabled-tool]:checked')].map((check) => check.dataset.enabledTool);
     if (!selected.length) { input.checked = true; return; }
-    settings.enabledTools = allToolIds.filter((id) => selected.includes(id));
+    settings.enabledTools = configurableToolIds.filter((id) => selected.includes(id));
     writeJSON('colorines.settings', settings);
     applySettings();
     refresh();
