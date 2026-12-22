@@ -1,7 +1,7 @@
 // Tema Espacio.
 (function () {
   'use strict';
-  const { C, E, R, P, L, eye, dot, shine } = ART;
+  const { C, E, R, P, L, eye, dot } = ART;
 
   function star(cx, cy, R1, color) {
     const r2 = R1 * 0.5;
@@ -36,7 +36,6 @@
           P('M200 30Q248 70 266 125L134 125Q152 70 200 30Z', '#ff6b6b'),
           C(200, 195, 52, '#868e96'),
           C(200, 195, 40, '#74c0fc'),
-          shine(185, 180, 9),
         ],
       },
       {
@@ -113,7 +112,6 @@
           eye(180, 122, 11),
           eye(220, 122, 11),
           L('M188 146Q200 158 212 146'),
-          shine(165, 105, 8),
         ],
       },
       {

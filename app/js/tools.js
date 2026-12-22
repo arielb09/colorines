@@ -133,6 +133,7 @@
       eraser: {
         icon: '<svg class="eraser-icon" viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><rect x="10" y="18" width="44" height="28" rx="6" fill="#f178a8" stroke="#2b2d42" stroke-width="4"/><path d="M38 18v28" stroke="#fff" stroke-width="8"/><path d="M44 19v26" stroke="#5ac8fa" stroke-width="8"/></g></svg>',
         label: 'Borrador',
+        fixedSize: true,
         scale: 1.3,
         erasesStickers: true,
         seg(g, a, b, w) { line(g, a, b, w, '#ffffff'); },
