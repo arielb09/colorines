@@ -92,6 +92,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   --btn: clamp(54px, 6.5vmin, 72px);
   --swatch-size: clamp(66px, 8.2vmin, 84px);
   --action-width: clamp(58px, 7vw, 82px);
+  --action-btn: clamp(64px, 7.5vmin, 86px);
   --panel-width: clamp(250px, 28vw, 360px);
   grid-template-columns: var(--action-width) minmax(0, 1fr) var(--panel-width);
   grid-template-rows: minmax(0, 1fr);
@@ -112,14 +113,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   gap: clamp(8px, 1.4vh, 14px);
   min-height: 0;
 }
-.action-rail .btn { flex: 0 0 var(--btn); font-size: clamp(28px, 3.7vmin, 40px); }
+.action-rail .btn { width: var(--action-btn); height: var(--action-btn); flex: 0 0 var(--action-btn); font-size: clamp(34px, 4.8vmin, 52px); }
 .action-rail #undo {
-  width: calc(var(--btn) + 4px);
-  height: calc(var(--btn) + 4px);
-  flex-basis: calc(var(--btn) + 4px);
+  width: calc(var(--action-btn) + 4px);
+  height: calc(var(--action-btn) + 4px);
+  flex-basis: calc(var(--action-btn) + 4px);
   margin-block: clamp(3px, 0.8vh, 8px);
   font-family: system-ui, sans-serif;
-  font-size: clamp(40px, 4.4vmin, 50px);
+  font-size: clamp(38px, 5vmin, 52px);
   font-weight: 900;
 }
 #undo:not(:disabled) {
@@ -170,7 +171,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   grid-template-rows: minmax(0, auto) auto minmax(0, 1fr);
   grid-template-areas: "palette tools" "palette sizes" "palette empty";
   align-content: stretch;
-  gap: clamp(8px, 1.2vh, 14px) clamp(8px, 1vw, 14px);
+  gap: clamp(20px, 2.5vh, 30px) clamp(8px, 1vw, 14px);
   overflow: hidden;
   padding: 4px;
 }
@@ -183,6 +184,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .control-title { font-size: clamp(14px, 1.8vmin, 19px); line-height: 1; font-weight: 800; text-align: center; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 #tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: clamp(6px, 0.8vw, 10px); }
+#tools .btn[hidden] { display: none; }
 #tools .btn, #sizes .btn { justify-self: center; }
 #sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: clamp(6px, 0.8vw, 10px); }
 
@@ -203,6 +205,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.on { box-shadow: 0 0 0 5px var(--accent), var(--shadow); }
 .btn:disabled { opacity: 0.35; }
 .btn .roller-icon { display: block; width: 1.2em; height: 1.2em; }
+.btn .eraser-icon { display: block; width: 1.3em; height: 1.3em; }
 
 /* Botón que hay que mantener pulsado: anillo de progreso */
 .btn.hold::after {
@@ -308,15 +311,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 @media (max-width: 720px) {
-  #play { --btn: clamp(40px, 7vmin, 54px); --swatch-size: clamp(46px, 8vmin, 60px); --action-width: clamp(44px, 9vw, 58px); --panel-width: clamp(170px, 36vw, 230px); gap: 6px; padding: 6px; }
+  #play { --btn: clamp(40px, 7vmin, 54px); --swatch-size: clamp(46px, 8vmin, 60px); --action-width: clamp(52px, 10vw, 66px); --action-btn: clamp(48px, 8vmin, 60px); --panel-width: clamp(170px, 36vw, 230px); gap: 6px; padding: 6px; }
   .panel { grid-template-columns: 54px minmax(0, 1fr); gap: 6px 4px; padding: 2px; }
   #tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .control-title { font-size: 12px; }
   .action-rail { gap: 6px; }
+  .panel { row-gap: clamp(12px, 2vh, 20px); }
 }
 
 @media (max-width: 480px) and (orientation: portrait) {
-  #play { --btn: 40px; --swatch-size: 48px; --action-width: 42px; --panel-width: clamp(156px, 42vw, 190px); gap: 4px; padding: 4px; }
+  #play { --btn: 40px; --swatch-size: 48px; --action-width: 46px; --action-btn: 42px; --panel-width: clamp(156px, 42vw, 190px); gap: 4px; padding: 4px; }
   .panel { grid-template-columns: 48px minmax(0, 1fr); }
   #tools { gap: 3px; }
   .control-title { font-size: 10px; }
