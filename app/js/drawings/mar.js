@@ -1,7 +1,7 @@
 // Tema Mar.
 (function () {
   'use strict';
-  const { C, E, R, P, L, eye, dot, shine } = ART;
+  const { C, E, R, P, L, eye, dot } = ART;
 
   ART.category({
     id: 'mar',
@@ -241,7 +241,6 @@
           P('M200 330L42.4 174.8Q44.5 131.2 81.1 103Z', '#ffc2d9'),
           E(200, 338, 75, 28, '#f48fb1'),
           C(200, 285, 34, '#fff6e6'),
-          shine(189, 273, 9),
           eye(165, 170, 15),
           eye(235, 170, 15),
           C(125, 195, 12, '#ff7fa8'),

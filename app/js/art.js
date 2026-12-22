@@ -1,5 +1,5 @@
 // Utilidades para definir dibujos en un lienzo de 400x400.
-// Tipos de pieza: 'r' zona coloreable, 'l' línea de detalle, 'i' relleno de tinta, 'w' brillo blanco.
+// Tipos de pieza: 'r' zona coloreable, 'l' línea de detalle, 'i' relleno de tinta.
 (function () {
   'use strict';
   const f = (n) => +n.toFixed(2);
@@ -27,13 +27,11 @@
   A.L = (d, w) => ({ t: 'l', d, w });
   A.I = (d) => ({ t: 'i', d });
   A.dot = (cx, cy, r) => A.I(A.C(cx, cy, r).d);
-  A.shine = (cx, cy, r) => ({ t: 'w', d: A.C(cx, cy, r).d });
 
-  // Ojo: zona blanca + pupila + brillo.
+  // Ojo: zona blanca y pupila, sin brillos circulares superpuestos.
   A.eye = (cx, cy, r) => [
     A.C(cx, cy, r, '#ffffff'),
     A.dot(cx + r * 0.15, cy + r * 0.1, r * 0.58),
-    A.shine(cx - r * 0.02, cy - r * 0.12, r * 0.2),
   ];
 
   A.category = (cat) => {

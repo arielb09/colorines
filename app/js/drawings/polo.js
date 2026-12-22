@@ -1,7 +1,7 @@
 // Polo Norte.
 (function () {
   'use strict';
-  const { C, E, R, P, L, eye, dot, shine } = ART;
+  const { C, E, R, P, L, eye, dot } = ART;
 
   ART.category({
     id: 'polo',
@@ -184,8 +184,6 @@
           C(240, 125, 32, '#ffd54a'),
           dot(162, 128, 16),
           dot(238, 128, 16),
-          shine(155, 118, 6),
-          shine(231, 118, 6),
           P('M184 152L216 152L200 188Z', '#f4a23a'),
           C(122, 160, 11, '#ffc2d1'),
           C(278, 160, 11, '#ffc2d1'),

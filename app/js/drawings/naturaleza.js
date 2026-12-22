@@ -1,7 +1,7 @@
 // Categoria Naturaleza
 (function () {
   'use strict';
-  const { C, E, R, P, L, eye, dot, shine } = ART;
+  const { C, E, R, P, L, eye, dot } = ART;
   const drop = (x, y, s, c) => P(`M${x} ${y}C${x - 0.3 * s} ${y + 0.55 * s} ${x - s} ${y + 0.9 * s} ${x - s} ${y + 1.5 * s}A${s} ${s} 0 0 0 ${x + s} ${y + 1.5 * s}C${x + s} ${y + 0.9 * s} ${x + 0.3 * s} ${y + 0.55 * s} ${x} ${y}Z`, c);
 
   ART.category({
@@ -267,8 +267,6 @@
           drop(70, 100, 14, '#8fd3ff'),
           drop(335, 140, 12, '#8fd3ff'),
           drop(200, 30, 100, '#5bc0f8'),
-          shine(150, 215, 15),
-          shine(142, 248, 7),
           eye(170, 215, 14),
           eye(230, 215, 14),
           C(138, 245, 12, '#ffb3c1'),

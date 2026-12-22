@@ -6,7 +6,7 @@
   const UNDO_STEPS = 8;
   const THUMB = 256;
   const SAVE_DELAY = 2500;
-  const APP_VERSION = '10';
+  const APP_VERSION = '11';
   const $ = (s) => document.querySelector(s);
 
   // ---------- Ajustes ----------
@@ -128,10 +128,13 @@
     thumbs.set(id, URL.createObjectURL(blob));
   }
 
-  $('#random').onclick = () => {
-    const all = ART.all();
-    location.hash = all[Math.floor(Math.random() * all.length)].id;
-  };
+  function selectRandomDrawing(excludeId = null) {
+    const candidates = ART.all().filter((drawing) => drawing.id !== excludeId);
+    if (!candidates.length) return;
+    location.hash = candidates[Math.floor(Math.random() * candidates.length)].id;
+  }
+  $('#random').onclick = () => selectRandomDrawing();
+  $('#random-drawing').onclick = () => selectRandomDrawing(scene?.drawing.id);
   $('#gallery-btn').onclick = () => { location.hash = 'galeria'; };
   $('#gallery-back').onclick = () => { location.hash = ''; };
 
