@@ -6,7 +6,7 @@
   const UNDO_STEPS = 8;
   const THUMB = 256;
   const SAVE_DELAY = 2500;
-  const APP_VERSION = '11';
+  const APP_VERSION = '12';
   const $ = (s) => document.querySelector(s);
 
   // ---------- Ajustes ----------
@@ -514,14 +514,12 @@
       };
       tools.appendChild(b);
     }
-    const sizes = $('#sizes');
-    [28, 42].forEach((px, i) => {
-      const label = i === 0 ? 'Tamaño mediano' : 'Tamaño grande';
-      const b = button('btn', `<span class="size-dot" style="width:${px}px;height:${px}px"></span>`, label);
-      b.dataset.size = i;
-      b.onclick = () => { state.sizeIdx = i; AUDIO.tap(); refresh(); };
-      sizes.appendChild(b);
-    });
+    $('#size-toggle').onclick = () => {
+      if (TOOLS.brushes[state.tool].fixedSize) return;
+      state.sizeIdx = state.sizeIdx === 0 ? 1 : 0;
+      AUDIO.tap();
+      refresh();
+    };
     $('#swatches').addEventListener('scroll', handleSwatchScroll, { passive: true });
     window.addEventListener('resize', () => requestAnimationFrame(positionSelectedSwatch), { passive: true });
     refresh();
@@ -620,15 +618,15 @@
     });
     document.querySelectorAll('#tools .btn').forEach((b) => b.classList.toggle('on', b.dataset.tool === state.tool));
     const fixedSize = Boolean(TOOLS.brushes[state.tool].fixedSize);
-    const sizesSection = $('.sizes-section');
-    sizesSection.classList.toggle('is-inactive', fixedSize);
-    sizesSection.setAttribute('aria-disabled', String(fixedSize));
-    document.querySelectorAll('#sizes .btn').forEach((b) => {
-      b.disabled = fixedSize;
-      b.classList.toggle('on', +b.dataset.size === state.sizeIdx);
-      const dot = b.querySelector('.size-dot');
-      if (dot) dot.style.backgroundColor = state.color;
-    });
+    const sizeToggle = $('#size-toggle');
+    const currentSize = state.sizeIdx === 0 ? 'mediano' : 'grande';
+    const nextSize = state.sizeIdx === 0 ? 'grande' : 'mediano';
+    sizeToggle.disabled = fixedSize;
+    sizeToggle.dataset.size = String(state.sizeIdx);
+    sizeToggle.setAttribute('aria-disabled', String(fixedSize));
+    sizeToggle.setAttribute('aria-pressed', String(state.sizeIdx === 1));
+    sizeToggle.setAttribute('aria-label', `Tamaño ${currentSize}; toca para cambiar a ${nextSize}`);
+    sizeToggle.querySelector('.size-dot').style.backgroundColor = state.color;
     renderSwatches();
   }
 
