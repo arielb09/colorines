@@ -6,7 +6,7 @@
   const UNDO_STEPS = 8;
   const THUMB = 256;
   const SAVE_DELAY = 2500;
-  const APP_VERSION = '12';
+  const APP_VERSION = '14';
   const $ = (s) => document.querySelector(s);
 
   // ---------- Ajustes ----------
