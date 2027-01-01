@@ -1,12 +1,12 @@
 // Pantallas, entrada táctil, deshacer, guardado y galería.
 (function () {
   'use strict';
-  const { S, K, M, makeCanvas, Scene, lineSVG, colorSVG } = ENGINE;
-  const MS = M / S;
+  const { U, W, H, X, M, K, makeCanvas, Scene, lineSVG, colorSVG } = ENGINE;
   const UNDO_STEPS = 8;
   const THUMB = 256;
+  const THUMB_H = Math.round(THUMB * H / W);
   const SAVE_DELAY = 2500;
-  const APP_VERSION = '14';
+  const APP_VERSION = '15';
   const $ = (s) => document.querySelector(s);
 
   // ---------- Ajustes ----------
@@ -37,14 +37,25 @@
   const lines = stage.querySelector('.lines');
   const flash = stage.querySelector('.flash');
   const fx = stage.querySelector('.fx');
-  const FX = 512;
-  paint.width = paint.height = stick.width = stick.height = S;
-  fx.width = fx.height = FX;
+  const FX_W = 512;
+  const FX_H = 288;
+  paint.width = stick.width = W;
+  paint.height = stick.height = H;
+  fx.width = FX_W;
+  fx.height = FX_H;
   const fctx = fx.getContext('2d');
   const pctx = paint.getContext('2d');
   const sctx = stick.getContext('2d');
-  const seg = makeCanvas(S);
+  const seg = makeCanvas(W, H);
   const gctx = seg.getContext('2d');
+  const maskStage = makeCanvas(W, H);
+  const maskStageCtx = maskStage.getContext('2d');
+
+  function maskOnStage(mask) {
+    maskStageCtx.clearRect(0, 0, W, H);
+    maskStageCtx.drawImage(mask, 0, 0, M, M, X, 0, H, H);
+    return maskStage;
+  }
 
   let scene = null;          // dibujo abierto
   let ready = false;         // progreso cargado; hasta entonces se ignora el dedo
@@ -56,9 +67,9 @@
 
   const toBlob = (c, type = 'image/png', q) => new Promise((res) => c.toBlob(res, type, q));
 
-  function svgImage(markup, size) {
+  function svgImage(markup, width, height = Math.round(width * H / W)) {
     return new Promise((resolve, reject) => {
-      const svg = markup.replace('<svg ', `<svg width="${size}" height="${size}" `);
+      const svg = markup.replace('<svg ', `<svg width="${width}" height="${height}" `);
       const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
       const img = new Image();
       img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
@@ -145,15 +156,15 @@
     ready = false;
     lines.innerHTML = lineSVG(d);
     pctx.fillStyle = '#fff';
-    pctx.fillRect(0, 0, S, S);
-    sctx.clearRect(0, 0, S, S);
+    pctx.fillRect(0, 0, W, H);
+    sctx.clearRect(0, 0, W, H);
     stickersUsed = false;
     dirty = false;
     clearUndo();
     show('play');
     AUDIO.say(d.name);
 
-    svgImage(lineSVG(d), S).then((img) => { sc.lineImg = img; }).catch(() => {});
+    svgImage(lineSVG(d), W, H).then((img) => { sc.lineImg = img; }).catch(() => {});
     try {
       const rec = await STORE.getProgress(d.id);
       if (rec && token === openToken) {
@@ -169,17 +180,21 @@
 
   async function drawBlob(g, blob, token) {
     const bmp = await createImageBitmap(blob);
-    if (token === openToken) g.drawImage(bmp, 0, 0, S, S);
+    if (token === openToken) {
+      const scale = Math.min(W / bmp.width, H / bmp.height);
+      const width = bmp.width * scale, height = bmp.height * scale;
+      g.drawImage(bmp, (W - width) / 2, (H - height) / 2, width, height);
+    }
     bmp.close();
   }
 
   // Pintura + contorno + pegatinas en un solo lienzo.
-  function composite(size) {
-    const c = makeCanvas(size);
+  function composite(width, height = Math.round(width * H / W)) {
+    const c = makeCanvas(width, height);
     const g = c.getContext('2d');
-    g.drawImage(paint, 0, 0, size, size);
-    if (scene.lineImg) g.drawImage(scene.lineImg, 0, 0, size, size);
-    g.drawImage(stick, 0, 0, size, size);
+    g.drawImage(paint, 0, 0, width, height);
+    if (scene.lineImg) g.drawImage(scene.lineImg, 0, 0, width, height);
+    g.drawImage(stick, 0, 0, width, height);
     return c;
   }
 
@@ -199,7 +214,7 @@
     return Promise.all([
       toBlob(paint),
       stickersUsed ? toBlob(stick) : null,
-      toBlob(composite(THUMB), 'image/webp', 0.85),
+      toBlob(composite(THUMB, THUMB_H), 'image/webp', 0.85),
     ])
       .then(([p, s, t]) => STORE.putProgress(id, { paint: p, stickers: s, thumb: t, updated: Date.now() })
         .then(() => {
@@ -243,7 +258,7 @@
     AUDIO.shutter();
     setTimeout(AUDIO.cheer, 250);
     confetti();
-    const blob = await toBlob(composite(S));
+    const blob = await toBlob(composite(W, H));
     try { await STORE.addArt({ drawing: drawingId, image: blob, created: Date.now() }); } catch (_) { /* sin almacenamiento */ }
     celebrateSavedDrawing(drawingName);
   }
@@ -254,7 +269,7 @@
   function confetti() {
     const colors = TOOLS.colors.slice(0, 9);
     const parts = Array.from({ length: 90 }, () => ({
-      x: FX / 2, y: FX * 0.45,
+      x: FX_W / 2, y: FX_H * 0.45,
       vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 13 - 4,
       r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.4,
       w: 8 + Math.random() * 8, h: 5 + Math.random() * 5,
@@ -263,7 +278,7 @@
     const t0 = performance.now();
     cancelAnimationFrame(confettiRaf);
     const frame = (now) => {
-      fctx.clearRect(0, 0, FX, FX);
+      fctx.clearRect(0, 0, FX_W, FX_H);
       if (now - t0 > 1800) return;
       for (const p of parts) {
         p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.r += p.vr;
@@ -282,18 +297,18 @@
   // ---------- Deshacer ----------
   const undo = [];
   const pool = [];
-  const take = () => pool.pop() || makeCanvas(S);
+  const take = () => pool.pop() || makeCanvas(W, H);
   function copy(src) {
     const c = take();
     const g = c.getContext('2d');
-    g.clearRect(0, 0, S, S);
+    g.clearRect(0, 0, W, H);
     g.drawImage(src, 0, 0);
     return c;
   }
   function release(u) { pool.push(u.p); if (u.s) pool.push(u.s); }
 
-  function pushUndo() {
-    undo.push({ p: copy(paint), s: stickersUsed ? copy(stick) : null });
+  function pushUndo(includeStickers = false) {
+    undo.push({ p: copy(paint), s: includeStickers && stickersUsed ? copy(stick) : null });
     if (undo.length > UNDO_STEPS) release(undo.shift());
     $('#undo').disabled = false;
   }
@@ -303,8 +318,10 @@
     if (!u) return;
     AUDIO.undo();
     pctx.drawImage(u.p, 0, 0);
-    sctx.clearRect(0, 0, S, S);
-    if (u.s) sctx.drawImage(u.s, 0, 0);
+    if (u.s) {
+      sctx.clearRect(0, 0, W, H);
+      sctx.drawImage(u.s, 0, 0);
+    }
     release(u);
     $('#undo').disabled = undo.length === 0;
     markDirty();
@@ -317,10 +334,11 @@
   // ---------- Pintar ----------
   let active = null;
   let rect = null;
-  const toArt = (e) => ({
-    x: ((e.clientX - rect.left) / rect.width) * 400,
-    y: ((e.clientY - rect.top) / rect.height) * 400,
-  });
+  const toArt = (e) => {
+    const x = ((e.clientX - rect.left) / rect.width) * W;
+    const y = ((e.clientY - rect.top) / rect.height) * H;
+    return { x: ((x - X) / H) * U, y: (y / H) * U };
+  };
 
   stage.addEventListener('pointerdown', (e) => {
     if (active || !scene || !ready) return; // un solo dedo; se ignora la palma
@@ -330,7 +348,7 @@
     const p = toArt(e);
     if (state.tool === 'sticker') {
       stickersUsed = true;
-      pushUndo();
+      pushUndo(true);
       placeSticker(p);
       AUDIO.pop();
       markDirty();
@@ -346,17 +364,19 @@
       }
       return;
     }
-    pushUndo();
+    pushUndo(Boolean(TOOLS.brushes[state.tool].erasesStickers));
     AUDIO.scribbleStart();
     try { stage.setPointerCapture(e.pointerId); } catch (_) { /* puntero ya liberado */ }
     active = {
       id: e.pointerId,
       last: p,
-      pts: [{ x: p.x * K, y: p.y * K }],
+      pts: [{ x: p.x * K + X, y: p.y * K }],
       base: undo[undo.length - 1].p,
       brush: TOOLS.brushes[state.tool],
       mask: settings.paintArea === 'drawing' ? scene.drawingMask() : null,
+      clip: null,
     };
+    if (active.mask) active.clip = maskOnStage(active.mask);
     if (active.brush.whole) renderWhole();
     else drawSeg(p, p);
   });
@@ -370,7 +390,7 @@
       const dx = p.x - active.last.x, dy = p.y - active.last.y;
       if (dx * dx + dy * dy < 0.5) continue;
       moved += Math.hypot(dx, dy);
-      if (active.brush.whole) active.pts.push({ x: p.x * K, y: p.y * K });
+      if (active.brush.whole) active.pts.push({ x: p.x * K + X, y: p.y * K });
       else drawSeg(active.last, p);
       active.last = p;
     }
@@ -389,37 +409,39 @@
   stage.addEventListener('pointercancel', endStroke);
 
   function fillRegion(index) {
-    const mask = scene.mask(index);
     gctx.save();
     gctx.globalCompositeOperation = 'source-over';
-    gctx.clearRect(0, 0, S, S);
+    gctx.clearRect(0, 0, W, H);
     gctx.fillStyle = state.color;
-    gctx.fillRect(0, 0, S, S);
-    gctx.globalCompositeOperation = 'destination-in';
-    gctx.drawImage(mask, 0, 0, S, S);
+    gctx.fillRect(0, 0, W, H);
+    if (index >= 0) {
+      gctx.globalCompositeOperation = 'destination-in';
+      gctx.drawImage(maskOnStage(scene.mask(index)), 0, 0, W, H);
+    }
     gctx.restore();
     pctx.drawImage(seg, 0, 0);
-    gctx.clearRect(0, 0, S, S);
+    gctx.clearRect(0, 0, W, H);
   }
 
   function drawSeg(a, b) {
     const br = active.brush;
     const w = TOOLS.sizes[state.sizeIdx] * K * (br.scale || 1);
-    const A = { x: a.x * K, y: a.y * K };
-    const B = { x: b.x * K, y: b.y * K };
+    const A = { x: a.x * K + X, y: a.y * K };
+    const B = { x: b.x * K + X, y: b.y * K };
     const pad = w / 2 + 2;
     const x0 = Math.max(0, Math.floor(Math.min(A.x, B.x) - pad));
     const y0 = Math.max(0, Math.floor(Math.min(A.y, B.y) - pad));
-    const x1 = Math.min(S, Math.ceil(Math.max(A.x, B.x) + pad));
-    const y1 = Math.min(S, Math.ceil(Math.max(A.y, B.y) + pad));
+    const x1 = Math.min(W, Math.ceil(Math.max(A.x, B.x) + pad));
+    const y1 = Math.min(H, Math.ceil(Math.max(A.y, B.y) + pad));
     const bw = x1 - x0, bh = y1 - y0;
     if (bw <= 0 || bh <= 0) return;
 
     if (active.mask) {
       // El trazo se dibuja aparte y se recorta con la máscara de la zona inicial.
+      gctx.clearRect(x0, y0, bw, bh);
       br.seg(gctx, A, B, w, state);
       gctx.globalCompositeOperation = 'destination-in';
-      gctx.drawImage(active.mask, x0 * MS, y0 * MS, bw * MS, bh * MS, x0, y0, bw, bh);
+      gctx.drawImage(active.clip, x0, y0, bw, bh, x0, y0, bw, bh);
       gctx.globalCompositeOperation = 'source-over';
       pctx.drawImage(seg, x0, y0, bw, bh, x0, y0, bw, bh);
       gctx.clearRect(x0, y0, bw, bh);
@@ -443,13 +465,13 @@
     const w = TOOLS.sizes[state.sizeIdx] * K;
     pctx.drawImage(active.base, 0, 0);
     if (active.mask) {
-      gctx.clearRect(0, 0, S, S);
+      gctx.clearRect(0, 0, W, H);
       active.brush.stroke(gctx, active.pts, w, state);
       gctx.globalCompositeOperation = 'destination-in';
-      gctx.drawImage(active.mask, 0, 0, S, S);
+      gctx.drawImage(active.clip, 0, 0, W, H);
       gctx.globalCompositeOperation = 'source-over';
       pctx.drawImage(seg, 0, 0);
-      gctx.clearRect(0, 0, S, S);
+      gctx.clearRect(0, 0, W, H);
     } else {
       active.brush.stroke(pctx, active.pts, w, state);
     }
@@ -472,9 +494,9 @@
     const size = TOOLS.stickerSizes[state.sizeIdx] * K;
     const t0 = performance.now();
     const render = (s) => {
-      sctx.clearRect(0, 0, S, S);
+      sctx.clearRect(0, 0, W, H);
       sctx.drawImage(base, 0, 0);
-      drawEmoji(sctx, emoji, p.x * K, p.y * K, size * s);
+      drawEmoji(sctx, emoji, p.x * K + X, p.y * K, size * s);
     };
     stickerAnim = { done: () => render(1) };
     const frame = (now) => {
@@ -662,11 +684,11 @@
   $('#undo').onclick = popUndo;
   doubleTap($('#clear'), () => {
     finishSticker();
-    pushUndo();
+    pushUndo(true);
     AUDIO.whoosh();
     pctx.fillStyle = '#fff';
-    pctx.fillRect(0, 0, S, S);
-    sctx.clearRect(0, 0, S, S);
+    pctx.fillRect(0, 0, W, H);
+    sctx.clearRect(0, 0, W, H);
     markDirty();
   });
 

@@ -2,9 +2,11 @@
 (function () {
   'use strict';
   const U = 400;      // unidades del dibujo
-  const S = 1024;     // resolución del lienzo de pintura
+  const W = 1600;     // ancho interno del lienzo 16:9
+  const H = 900;      // alto interno del lienzo 16:9
+  const X = (W - H) / 2; // el dibujo 1:1 se centra sin deformarse
   const M = 512;      // resolución de las máscaras de zona
-  const K = S / U;
+  const K = H / U;
   const INK = '#2b2d42';
   const LINE = 7;
 
@@ -78,7 +80,7 @@
     }
   }
 
-  const svgOpen = '<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round">';
+  const svgOpen = '<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round">';
   let uid = 0;
 
   // Contorno transparente: cada pieza se oculta bajo las zonas que tiene encima.
@@ -119,5 +121,5 @@
     return `${svgOpen}${body}</svg>`;
   }
 
-  window.ENGINE = { U, S, M, K, makeCanvas, Scene, lineSVG, colorSVG };
+  window.ENGINE = { U, W, H, X, M, K, makeCanvas, Scene, lineSVG, colorSVG };
 })();
