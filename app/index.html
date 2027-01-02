@@ -57,13 +57,18 @@
         <h2 class="control-title">Brochas</h2>
         <div class="row" id="tools" role="group" aria-label="Brochas y borrador"></div>
       </section>
-      <section class="control-section palette-section">
-        <h2 class="control-title">Colores</h2>
-        <button class="size-toggle" id="size-toggle" type="button" aria-label="Tamaño mediano; toca para cambiar a grande" aria-pressed="false">
-          <span class="size-dot" aria-hidden="true"></span>
-        </button>
-        <div class="swatches" id="swatches"></div>
-      </section>
+      <div class="palette-column">
+        <section class="control-section size-section" aria-label="Tamaño del trazo">
+          <h2 class="control-title">Tamaño</h2>
+          <button class="size-toggle" id="size-toggle" type="button" aria-label="Tamaño mediano; toca para cambiar a grande" aria-pressed="false">
+            <span class="size-dot" aria-hidden="true"></span>
+          </button>
+        </section>
+        <section class="control-section palette-section">
+          <h2 class="control-title">Colores</h2>
+          <div class="swatches" id="swatches"></div>
+        </section>
+      </div>
     </aside>
   </section>
 
@@ -108,7 +113,7 @@
   <div class="overlay" id="about" hidden>
     <div class="sheet about-sheet">
       <h2>ℹ️ Acerca de Colorines</h2>
-      <p id="about-version">Versión 15</p>
+      <p id="about-version">Versión 16</p>
       <button class="opt" id="close-about">✅ Volver a ajustes</button>
     </div>
   </div>
