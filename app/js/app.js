@@ -6,7 +6,7 @@
   const THUMB = 256;
   const THUMB_H = Math.round(THUMB * H / W);
   const SAVE_DELAY = 2500;
-  const APP_VERSION = '15';
+  const APP_VERSION = '16';
   const $ = (s) => document.querySelector(s);
 
   // ---------- Ajustes ----------
