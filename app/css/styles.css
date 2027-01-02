@@ -96,7 +96,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   --tool-btn-size: clamp(66px, 7vmin, 82px);
   --action-width: clamp(58px, 7vw, 82px);
   --action-btn: clamp(64px, 7.5vmin, 86px);
-  --panel-width: clamp(320px, 29vw, 390px);
+  --panel-width: clamp(268px, 22vw, 320px);
   grid-template-columns: var(--action-width) minmax(0, 1fr) var(--panel-width);
   grid-template-rows: minmax(0, 1fr);
   touch-action: pan-x pan-y;
@@ -411,7 +411,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (orientation: portrait) {
   #play {
     --action-width: clamp(58px, 8vw, 72px);
-    --panel-width: clamp(255px, 32vw, 300px);
+    --panel-width: clamp(230px, 29vw, 276px);
     --swatch-size: clamp(68px, 9vmin, 86px);
     --tool-btn-size: clamp(64px, 8vmin, 76px);
   }
